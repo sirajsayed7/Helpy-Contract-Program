@@ -56,6 +56,9 @@
     cursor: pointer;
   }
   .remove { font-size: 12px; margin-top: 8px; }
+  .logo-size label { display: flex; justify-content: space-between; gap: 8px; }
+  .logo-size output { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .logo-size input { margin: 0; accent-color: var(--blue); }
   .help, .status { margin-top: 7px; font-size: 12px; color: var(--muted); }
   .status:not(:empty) { color: #9c2424; }
   .export {
@@ -84,6 +87,7 @@
     box-shadow: 0 10px 30px #132e4d18;
   }
   .brand-row {
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -94,8 +98,13 @@
   }
   .helpy-mark { display: block; width: 79px; height: 39px; object-fit: contain; }
   .partner-mark {
-    width: 137px;
-    height: 48px;
+    position: absolute;
+    top: calc((100% - 14px) / 2);
+    right: 0;
+    transform: translateY(-50%);
+    width: calc(137px * var(--partner-logo-scale, 1));
+    height: calc(48px * var(--partner-logo-scale, 1));
+    max-width: calc(100% - 99px);
     object-fit: contain;
     object-position: right center;
   }
@@ -283,6 +292,10 @@
     <p class="help" id="formats">PNG, JPG, WebP or SVG</p>
     <p class="status" id="upload-status" role="status"></p>
     <button class="remove" id="remove" type="button" hidden>Remove logo</button>
+    <div class="logo-size" id="logo-size-options" hidden>
+      <label for="logo-size">Partner logo size <output id="logo-size-value" for="logo-size" aria-hidden="true">100%</output></label>
+      <input id="logo-size" type="range" min="100" max="150" step="1" value="100" aria-valuetext="100%">
+    </div>
     <label for="free-months">Free membership duration</label>
     <select id="free-months">
       <option value="1">1 month</option>
@@ -367,6 +380,9 @@
   const partnerName = document.querySelector('#partner-name');
   const partnerLogo = document.querySelector('#partner-logo');
   const removeLogo = document.querySelector('#remove');
+  const logoSizeOptions = document.querySelector('#logo-size-options');
+  const logoSize = document.querySelector('#logo-size');
+  const logoSizeValue = document.querySelector('#logo-size-value');
   const exportButton = document.querySelector('#export');
   const status = document.querySelector('#upload-status');
   let activeLogo = '';
@@ -392,6 +408,15 @@
   freeMonths.addEventListener('change', updateFreeOffer);
   window.addEventListener('pageshow', updateFreeOffer);
 
+  function updateLogoSize() {
+    const percent = logoSize.value + '%';
+    partnerLogo.style.setProperty('--partner-logo-scale', logoSize.valueAsNumber / 100);
+    logoSizeValue.value = percent;
+    logoSize.setAttribute('aria-valuetext', percent);
+  }
+
+  logoSize.addEventListener('input', updateLogoSize);
+
   logo.addEventListener('change', async () => {
     const file = logo.files[0];
     if (!file) return;
@@ -411,6 +436,8 @@
       partnerLogo.src = activeLogo;
       partnerLogo.hidden = false;
       removeLogo.hidden = false;
+      logoSizeOptions.hidden = false;
+      updateLogoSize();
     } catch {
       if (version !== uploadVersion) return;
       status.textContent = 'This image could not be opened. Choose a different logo.';
@@ -433,6 +460,9 @@
     partnerLogo.removeAttribute('src');
     partnerLogo.hidden = true;
     removeLogo.hidden = true;
+    logoSizeOptions.hidden = true;
+    logoSize.value = logoSize.defaultValue;
+    updateLogoSize();
     status.textContent = '';
     updateExport();
     logo.focus();
