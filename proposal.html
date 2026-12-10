@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -37,8 +37,14 @@
   }
   .controls h1 { font-size: 21px; line-height: 1.2; letter-spacing: -.4px; }
   .controls label { display: block; margin: 20px 0 6px; font-size: 14px; font-weight: 700; }
-  .controls input { display: block; width: 100%; min-width: 0; font: inherit; font-size: 13px; }
-  input[type=text] { border: 1px solid #b8c9db; border-radius: 7px; padding: 9px; }
+  .controls input, .controls select { display: block; width: 100%; min-width: 0; font: inherit; font-size: 13px; }
+  input[type=text], .controls select {
+    border: 1px solid #b8c9db;
+    border-radius: 7px;
+    padding: 9px;
+    background: white;
+    color: var(--navy);
+  }
   input::file-selector-button, .remove {
     background: #eaf4fd;
     border: 0;
@@ -277,6 +283,12 @@
     <p class="help" id="formats">PNG, JPG, WebP or SVG</p>
     <p class="status" id="upload-status" role="status"></p>
     <button class="remove" id="remove" type="button" hidden>Remove logo</button>
+    <label for="free-months">Free membership duration</label>
+    <select id="free-months">
+      <option value="1">1 month</option>
+      <option value="2" selected>2 months</option>
+      <option value="3">3 months</option>
+    </select>
     <button class="export" id="export" type="button" disabled>Print / Save as PDF</button>
     <p class="help">Choose “Save as PDF” in the print dialog.</p>
   </aside>
@@ -329,8 +341,7 @@
       <div class="tier">
         <div class="tier-name"><strong>Vendor<br>Launch Offer</strong></div>
         <ul class="perks">
-          <li><strong>2 months free</strong><p>Your membership fee is waived for the first two months.</p></li>
-          <li><strong>1 high-production collaborative reel</strong><p>Helpy co-produces a reel featuring your brand.</p></li>
+          <li><strong id="free-headline">2 months free</strong><p id="free-details">Your membership fee is waived for the first 2 months.</p></li>
           <li><strong>1-week banner in the Helpy app</strong><p>Promotes your brand for one week starting on your join date.</p></li>
         </ul>
       </div>
@@ -349,6 +360,9 @@
 </main>
 <script>
   const company = document.querySelector('#company');
+  const freeMonths = document.querySelector('#free-months');
+  const freeHeadline = document.querySelector('#free-headline');
+  const freeDetails = document.querySelector('#free-details');
   const logo = document.querySelector('#logo');
   const partnerName = document.querySelector('#partner-name');
   const partnerLogo = document.querySelector('#partner-logo');
@@ -367,6 +381,16 @@
     partnerName.textContent = company.value.trim() || 'your company';
     updateExport();
   });
+
+  function updateFreeOffer() {
+    const duration = freeMonths.selectedOptions[0].textContent;
+    freeHeadline.textContent = duration + ' free';
+    freeDetails.textContent = 'Your membership fee is waived for the first '
+      + (freeMonths.value === '1' ? 'month' : duration) + '.';
+  }
+
+  freeMonths.addEventListener('change', updateFreeOffer);
+  window.addEventListener('pageshow', updateFreeOffer);
 
   logo.addEventListener('change', async () => {
     const file = logo.files[0];
